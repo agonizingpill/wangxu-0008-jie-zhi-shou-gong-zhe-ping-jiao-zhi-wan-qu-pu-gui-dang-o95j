@@ -28,3 +28,19 @@ class StudyInput(BaseModel):
 class DossierInput(BaseModel):
     study_id: int = Field(gt=0)
     catalog_ref: Code
+
+
+class HoldoutInput(BaseModel):
+    code: Code
+    construction: Literal["washi", "mulberry"]
+    resistance: list[Force] = Field(min_length=8, max_length=8)
+
+
+class BatchProfileInput(BaseModel):
+    code: Code
+    resistance: list[Force] = Field(min_length=8, max_length=8)
+
+
+class ReferenceBatchInput(BaseModel):
+    construction: Literal["washi", "mulberry"]
+    profiles: list[BatchProfileInput] = Field(min_length=1, max_length=100)

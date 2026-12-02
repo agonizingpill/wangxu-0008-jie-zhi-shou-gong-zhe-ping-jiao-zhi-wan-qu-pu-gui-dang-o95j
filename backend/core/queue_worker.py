@@ -8,6 +8,7 @@ from psycopg.types.json import Jsonb
 from core.db import transaction
 from core.errors import DomainError
 from core.readiness import heartbeat
+from domain import reference_batches
 from domain.tasks import run
 
 log = logging.getLogger(__name__)
@@ -40,12 +41,14 @@ def perform_one() -> bool:
                     (result, job["id"]),
                 )
         except DomainError as exc:
+            reference_batches.mark_validation_failed(conn, job["payload"], exc.detail)
             conn.execute(
                 "UPDATE jobs SET status='failed', error=%s, completed_at=now() WHERE id=%s",
                 (exc.detail, job["id"]),
             )
         except Exception:
             log.exception("Job %s failed", job["id"])
+            reference_batches.mark_validation_failed(conn, job["payload"], "Internal calculation error")
             conn.execute(
                 "UPDATE jobs SET status='failed', error='Internal calculation error', completed_at=now() WHERE id=%s",
                 (job["id"],),

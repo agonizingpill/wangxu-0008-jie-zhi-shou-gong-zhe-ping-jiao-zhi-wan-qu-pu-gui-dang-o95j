@@ -15,8 +15,14 @@ def describe(conn, study_id):
 
 
 def cohort(conn, construction):
+    """接单时的现用谱：种子谱与已启用批次的谱，待验批次不参与重建。"""
     return conn.execute(
-        "SELECT code,resistance FROM reference_bend_profiles WHERE construction=%s ORDER BY code", (construction,)
+        """SELECT p.code,p.resistance FROM reference_bend_profiles p
+           LEFT JOIN reference_batches b ON b.id=p.batch_id
+           WHERE p.construction=%s
+             AND (p.batch_id IS NULL OR b.status='enabled')
+           ORDER BY p.code""",
+        (construction,),
     ).fetchall()
 
 
